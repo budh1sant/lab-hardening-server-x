@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Lab Hardening OS &amp; Layanan Server — Kelas X SMK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f7; --bg2:#e2ebf2; --card:#ffffff; --card2:#f4f8fb;
+    --ink:#12222e; --muted:#4c6172; --line:#cfdde7;
+    --navy:#0d2b3e; --teal:#0e7c86; --teal-d:#0a5f67; --lime:#5da423;
+    --amber:#b45309; --amber-bg:#fdf3e3; --red:#c0392b; --red-bg:#fdecea;
+    --green:#1e7d46; --green-bg:#e6f4ec; --mono-bg:#0b1d29; --mono-ink:#b8f0c8;
+    --shadow:0 10px 28px rgba(13,43,62,.12);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#08161f; --bg2:#0b1f2c; --card:#102633; --card2:#0d2231;
+      --ink:#e8f2f7; --muted:#a7bfcd; --line:#23404f;
+      --navy:#0a2e42; --teal:#2bb3c0; --teal-d:#57cbd6; --lime:#9ed65a;
+      --amber:#f2b04c; --amber-bg:#33270f; --red:#ff8a7a; --red-bg:#3a1c17;
+      --green:#6fd598; --green-bg:#123324; --mono-bg:#05131c; --mono-ink:#a9eec0;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    color:var(--ink); font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:var(--navy);color:#eaf4f8;
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .topbar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+  .brand svg{flex:none}
+  .brand small{display:block;font-weight:600;font-size:.72rem;color:#9fd3dc;letter-spacing:.14em;text-transform:uppercase}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .tab{
+    min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+    background:transparent;color:#eaf4f8;font-weight:700;font-size:.92rem;
+  }
+  .tab:hover{background:rgba(255,255,255,.12)}
+  .tab[aria-selected="true"]{background:#eaf4f8;color:var(--navy);border-color:#eaf4f8}
+
+  /* ---------- score strip ---------- */
+  .scorestrip{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 16px;margin:18px 0 22px;box-shadow:var(--shadow);
+  }
+  .scorestrip .lab{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .meter{flex:1 1 220px;height:16px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+  .meter>i{display:block;height:100%;width:12%;border-radius:999px;background:linear-gradient(90deg,#d97706,#84cc16 70%,#16a34a);transition:width .8s ease}
+  .scorestrip .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.15rem;min-width:64px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:.85rem}
+  .chip b{font-family:"JetBrains Mono",monospace}
+
+  section.tabpage{display:none}
+  section.tabpage.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;margin:.2em 0 .35em;letter-spacing:-.01em}
+  h2{font-size:clamp(1.35rem,3.4vw,1.8rem);margin:1.4em 0 .5em;line-height:1.25}
+  h3{font-size:1.08rem;margin:1.1em 0 .4em}
+  p{margin:.5em 0}
+  .lead{font-size:1.08rem;color:var(--muted);max-width:62ch}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-d)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;padding:14px 0 6px}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}}
+  .hero .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{
+    min-height:48px;padding:12px 20px;border-radius:12px;border:1px solid var(--teal-d);
+    background:var(--teal);color:#fff;font-weight:800;font-size:1rem;
+  }
+  .btn:hover{background:var(--teal-d)}
+  .btn.ghost{background:transparent;color:var(--teal-d)}
+  .btn.ghost:hover{background:var(--card2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.small{min-height:42px;padding:9px 16px;font-size:.94rem}
+
+  /* server rack illustration */
+  .rack{
+    background:linear-gradient(160deg,#123a52,#0a2436);border-radius:20px;padding:18px;
+    box-shadow:var(--shadow);color:#dceef5;border:1px solid #1d4b66;
+  }
+  .rack-head{display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:.8rem;color:#9fd3dc;margin-bottom:12px}
+  .unit{
+    display:flex;align-items:center;gap:10px;background:#0e2f44;border:1px solid #1f4d68;
+    border-radius:10px;padding:10px 12px;margin-bottom:8px;font-family:"JetBrains Mono",monospace;font-size:.85rem;
+  }
+  .unit .slots{flex:1;height:10px;border-radius:3px;background:repeating-linear-gradient(90deg,#1c4258 0 8px,transparent 8px 14px)}
+  .led{width:10px;height:10px;border-radius:50%;flex:none;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+  .led.warn{background:#ffb020;box-shadow:0 0 8px #ffb020}
+  .led.bad{background:#ff5a4e;box-shadow:0 0 8px #ff5a4e}
+  .led.off{background:#46606f;box-shadow:none}
+  .unit .st{font-size:.75rem;font-weight:700}
+  .st.bad{color:#ff9a8f}.st.warn{color:#ffcf7a}.st.ok{color:#7fe6ab}.st.off{color:#8aa5b3}
+
+  .grid{display:grid;gap:16px}
+  .grid.c2{grid-template-columns:repeat(2,1fr)}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:820px){.grid.c2,.grid.c3{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .card h3{margin-top:0}
+  .card p{color:var(--muted)}
+  .scenario{border-left:6px solid var(--amber);background:var(--amber-bg)}
+  .scenario p{color:var(--ink)}
+  .num-badge{
+    display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;
+    background:var(--navy);color:#bfeef5;font-family:"JetBrains Mono",monospace;font-weight:700;margin-bottom:8px;
+  }
+  ul.tight{margin:.4em 0;padding-left:1.2em}
+  ul.tight li{margin:.3em 0}
+
+  .mission-map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media(max-width:820px){.mission-map{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.mission-map{grid-template-columns:1fr}}
+  .mmap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:var(--ink);min-height:44px}
+  .mmap:hover{border-color:var(--teal)}
+  .mmap b{display:block;margin:4px 0 2px}
+  .mmap span{color:var(--muted);font-size:.9rem}
+  .mmap .no{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--teal-d);font-size:.82rem}
+
+  /* ---------- materi ---------- */
+  .pillar .ico{font-size:1.5rem;line-height:1}
+  .portrows{display:grid;gap:8px;margin-top:12px}
+  .portrow{
+    display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;
+  }
+  @media(max-width:560px){.portrow{grid-template-columns:86px 1fr}.portrow .pill{grid-column:2;justify-self:start}}
+  .portrow .port{font-family:"JetBrains Mono",monospace;font-weight:700}
+  .portrow .desc{color:var(--muted);font-size:.94rem}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
+  .pill.ok{background:var(--green-bg);color:var(--green)}
+  .pill.warn{background:var(--amber-bg);color:var(--amber)}
+  .pill.bad{background:var(--red-bg);color:var(--red)}
+  .pill.off{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+  dl.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:700px){dl.gloss{grid-template-columns:1fr}}
+  dl.gloss>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  dl.gloss dt{font-weight:800}
+  dl.gloss dd{margin:3px 0 0;color:var(--muted)}
+
+  /* ---------- simulasi ---------- */
+  .sim-layout{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.sim-layout{grid-template-columns:1fr}}
+  .sim-side{position:sticky;top:76px;display:grid;gap:16px}
+  @media(max-width:900px){.sim-side{position:static}}
+  .syslist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px;font-size:.92rem}
+  .syslist li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:6px}
+  .syslist li:last-child{border-bottom:none}
+  .terminal{background:var(--mono-bg);border-radius:14px;padding:14px;color:var(--mono-ink);box-shadow:var(--shadow)}
+  .terminal .thead{display:flex;gap:6px;margin-bottom:10px}
+  .terminal .dot{width:11px;height:11px;border-radius:50%}
+  .term-out{font-family:"JetBrains Mono",monospace;font-size:.83rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+  .term-in{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .term-in span{font-family:"JetBrains Mono",monospace;color:#7fe6ab;font-weight:700}
+  .term-in input{
+    flex:1;min-width:0;min-height:42px;background:rgba(255,255,255,.07);border:1px solid #24506a;
+    border-radius:9px;color:#eaffef;padding:8px 11px;font-family:"JetBrains Mono",monospace;font-size:.9rem;
+  }
+  .term-hint{font-size:.8rem;color:#8fb8a5;margin-top:8px;font-family:"JetBrains Mono",monospace}
+
+  .mission{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .mission.locked{opacity:.55}
+  .mission.locked .m-body{pointer-events:none}
+  .m-head{display:flex;gap:12px;align-items:flex-start}
+  .m-head .num-badge{margin:0;flex:none}
+  .mission.done .num-badge{background:var(--green);color:#fff}
+  .m-head h3{margin:2px 0 2px}
+  .m-head .sub{color:var(--muted);font-size:.93rem;margin:0}
+  .m-state{margin-left:auto;flex:none}
+  .m-body{margin-top:12px}
+  .q{margin:14px 0}
+  .q>p{font-weight:700;margin-bottom:8px}
+  .opts{display:grid;gap:8px}
+  .opt{
+    text-align:left;min-height:46px;padding:11px 14px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-weight:600;
+  }
+  .opt:hover{border-color:var(--teal)}
+  .opt.sel{border-color:var(--teal);background:var(--green-bg)}
+  .opt.right{border-color:var(--green);background:var(--green-bg)}
+  .opt.wrong{border-color:var(--red);background:var(--red-bg)}
+  .opt code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+  .feedback{display:none;border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--green-bg);color:var(--green)}
+  .feedback.no{background:var(--red-bg);color:var(--red)}
+  .feedback.info{background:var(--amber-bg);color:var(--amber)}
+  .scan-out{
+    display:none;background:var(--mono-bg);color:var(--mono-ink);border-radius:12px;padding:13px 15px;
+    font-family:"JetBrains Mono",monospace;font-size:.84rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin-top:12px;
+  }
+  .scan-out.show{display:block}
+  .cmdchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .cmdchip{
+    min-height:44px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--mono-bg);color:var(--mono-ink);font-family:"JetBrains Mono",monospace;font-size:.88rem;font-weight:600;
+  }
+  .cmdchip.used{opacity:.35}
+  .seqline{
+    background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;
+    font-family:"JetBrains Mono",monospace;font-size:.88rem;min-height:52px;margin-top:10px;word-break:break-word;
+  }
+  .svc-row{
+    display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;background:var(--card2);
+  }
+  .svc-row b{font-family:"JetBrains Mono",monospace}
+  .svc-row p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+  .switch{display:inline-block;flex:none}
+  .switch input{
+    appearance:none;-webkit-appearance:none;position:relative;width:62px;height:36px;margin:0;cursor:pointer;
+    border-radius:999px;background:#94a9b6;transition:background .25s;border:none;vertical-align:middle;
+  }
+  .switch input::after{
+    content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
+    background:#fff;transition:transform .25s;box-shadow:0 2px 6px rgba(0,0,0,.3);
+  }
+  .switch input:checked{background:var(--teal)}
+  .switch input:checked::after{transform:translateX(26px)}
+  .switch input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .svc-state{font-size:.8rem;font-weight:800;text-align:center;margin-top:3px;color:var(--muted)}
+
+  /* ---------- latihan & kuis ---------- */
+  .progress{height:12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:10px 0 16px}
+  .progress>i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s ease}
+  .bigq{font-size:1.15rem;font-weight:700}
+  .classify{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:480px){.classify{grid-template-columns:1fr}}
+  .classify button{min-height:56px;border-radius:14px;font-weight:800;font-size:1.02rem;border:2px solid var(--line);background:var(--card2);color:var(--ink)}
+  .classify button:hover{border-color:var(--teal)}
+  .classify button.right{border-color:var(--green);background:var(--green-bg)}
+  .classify button.wrong{border-color:var(--red);background:var(--red-bg)}
+  .result-box{text-align:center;padding:10px 0}
+  .result-box .score-big{font-family:"JetBrains Mono",monospace;font-size:3rem;font-weight:700;line-height:1.1}
+
+  /* ---------- checklist & laporan ---------- */
+  .checklist{list-style:none;margin:12px 0;padding:0;display:grid;gap:9px}
+  .checklist li{
+    display:flex;gap:12px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  }
+  .checklist .box{
+    flex:none;width:22px;height:22px;border:2px solid var(--teal-d);border-radius:6px;margin-top:2px;
+    display:inline-flex;align-items:center;justify-content:center;color:var(--green);font-weight:900;
+  }
+  .checklist li.auto .box{background:var(--green-bg);border-color:var(--green)}
+  .checklist small{display:block;color:var(--muted)}
+  label.field{display:block;font-weight:700;margin:14px 0 6px}
+  input.text,textarea.text{
+    width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--card2);color:var(--ink);padding:11px 14px;
+  }
+  textarea.text{min-height:110px;resize:vertical}
+  .rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  footer{margin-top:44px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.2v6.1c0 4.7 3.2 8.4 7.5 10.2 4.3-1.8 7.5-5.5 7.5-10.2V5.2L12 2.5Z" fill="#2bb3c0"/><path d="m8.6 12 2.3 2.3 4.5-4.8" stroke="#06202e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>Lab Hardening Server<small>Kelas X SMK · Keamanan Siber</small></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Bagian lab">
+      <button class="tab" role="tab" aria-selected="true" data-tab="beranda">Beranda</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="materi">Materi</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="simulasi">Simulasi</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="latihan">Latihan</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="kuis">Kuis</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="periksa">Daftar Periksa</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="scorestrip" aria-live="polite">
+    <span class="lab">Skor Hardening Server</span>
+    <div class="meter" role="progressbar" aria-label="Skor hardening" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" id="meter"><i id="meterFill"></i></div>
+    <span class="val" id="meterVal">12%</span>
+    <span class="chip">Misi <b id="chipMisi">0/6</b></span>
+    <span class="chip">Latihan <b id="chipLatihan">–</b></span>
+    <span class="chip">Kuis <b id="chipKuis">–</b></span>
+  </div>
+
+  <!-- ================= BERANDA ================= -->
+  <section class="tabpage active" id="tab-beranda">
+    <div class="hero">
+      <div>
+        <p class="kicker">Hardening OS &amp; Layanan Server</p>
+        <h1>Server sekolah baru dipasang. Amankan sebelum diserang!</h1>
+        <p class="lead">Server lab komputer baru saja menyala dengan pengaturan bawaan pabrik: kata sandi masih <span class="mono">admin/admin</span>, layanan lama terbuka, dan belum pernah diperbarui. Kamu adalah adminnya. Selesaikan 6 misi hardening dan naikkan skor keamanan server dari 12% menjadi 100%.</p>
+        <div class="cta-row">
+          <button class="btn" data-goto="simulasi">Mulai Simulasi</button>
+          <button class="btn ghost" data-goto="materi">Baca Materi Dulu</button>
+        </div>
+      </div>
+      <div class="rack" aria-label="Ilustrasi rak server dengan status layanan">
+        <div class="rack-head"><span>SRV-LAB-01</span><span>Ubuntu Server</span></div>
+        <div class="unit"><span class="led bad" id="led-akun"></span><div class="slots"></div><span>akun</span><span class="st bad" id="st-akun">admin/admin</span></div>
+        <div class="unit"><span class="led warn" id="led-update"></span><div class="slots"></div><span>update</span><span class="st warn" id="st-update">87 paket</span></div>
+        <div class="unit"><span class="led bad" id="led-telnet"></span><div class="slots"></div><span>telnet:23</span><span class="st bad" id="st-telnet">terbuka</span></div>
+        <div class="unit"><span class="led warn" id="led-ssh"></span><div class="slots"></div><span>ssh:22</span><span class="st warn" id="st-ssh">root login</span></div>
+        <div class="unit"><span class="led ok"></span><div class="slots"></div><span>http:80</span><span class="st ok">berjalan</span></div>
+        <div class="unit"><span class="led bad" id="led-backup"></span><div class="slots"></div><span>backup</span><span class="st bad" id="st-backup">tidak ada</span></div>
+      </div>
+    </div>
+
+    <div class="card scenario" style="margin-top:22px">
+      <h3>Skenario</h3>
+      <p>Senin pagi, server lab selesai dirakit dan langsung terhubung ke jaringan sekolah. Di dalamnya akan disimpan data praktikum dan nilai siswa. Pengaturan bawaan (<em>default</em>) dibuat untuk kemudahan, bukan keamanan — dan penyerang tahu persis kata sandi serta layanan bawaan setiap perangkat. Tugasmu: <strong>hardening</strong>, yaitu memperkeras konfigurasi sistem operasi dan layanan server agar permukaan serangan sekecil mungkin.</p>
+    </div>
+
+    <h2>Tujuan pembelajaran</h2>
+    <div class="grid c2">
+      <div class="card"><h3>Setelah lab ini kamu bisa…</h3>
+        <ul class="tight">
+          <li>Menjelaskan arti hardening dan prinsip <em>least privilege</em> serta <em>defense in depth</em>.</li>
+          <li>Mengidentifikasi layanan berisiko (Telnet, FTP anonim, database terbuka ke publik).</li>
+          <li>Menerapkan langkah dasar: update, akun aman, matikan layanan tak perlu, amankan SSH.</li>
+          <li>Merencanakan backup 3-2-1 dan pemantauan log.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Cara memakai lab</h3>
+        <ul class="tight">
+          <li><strong>Materi</strong> — konsep ringkas dan tabel port penting.</li>
+          <li><strong>Simulasi</strong> — 6 misi berurutan di server virtual, lengkap dengan terminal.</li>
+          <li><strong>Latihan &amp; Kuis</strong> — uji pemahaman, nilai langsung keluar.</li>
+          <li><strong>Daftar Periksa</strong> — refleksi dan unduh laporan hasil labmu.</li>
+        </ul>
+        <p>Semua server, akun, dan data di lab ini fiktif — aman untuk dicoba-coba.</p>
+      </div>
+    </div>
+
+    <h2>Peta 6 misi</h2>
+    <div class="mission-map">
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 1</span><b>Audit Awal</b><span>Pindai server, temukan celahnya.</span></button>
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 2</span><b>Amankan Akun</b><span>Buang kata sandi bawaan, batasi hak akses.</span></button>
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 3</span><b>Update &amp; Patch</b><span>Tutup celah lama lewat pembaruan.</span></button>
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 4</span><b>Matikan Layanan Berbahaya</b><span>Telnet dan FTP anonim harus pergi.</span></button>
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 5</span><b>Perkeras SSH</b><span>Pintu masuk admin dibuat sekokoh mungkin.</span></button>
+      <button class="mmap" data-goto="simulasi"><span class="no">MISI 6</span><b>Backup &amp; Log</b><span>Siapkan jalan pulang dan mata pengawas.</span></button>
+    </div>
+  </section>
+
+  <!-- ================= MATERI ================= -->
+  <section class="tabpage" id="tab-materi">
+    <p class="kicker">Materi Ringkas</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">Apa itu hardening?</h1>
+    <p class="lead"><strong>Hardening</strong> adalah proses memperkeras konfigurasi sistem operasi dan layanan server: menutup celah bawaan, membatasi hak akses, dan hanya menyisakan yang benar-benar dibutuhkan. Server yang baru terpasang ibarat rumah baru dengan kunci masih menempel di pintu — hardening adalah mengganti kuncinya, menutup jendela yang tak perlu, dan memasang alarm.</p>
+
+    <h2>Tiga prinsip pegangan</h2>
+    <div class="grid c3">
+      <div class="card"><span class="num-badge">1</span><h3>Least Privilege</h3><p>Setiap akun dan layanan hanya diberi hak seminimal yang dibutuhkan. Siswa tidak perlu hak administrator; layanan web tidak perlu membaca seluruh isi disk.</p></div>
+      <div class="card"><span class="num-badge">2</span><h3>Defense in Depth</h3><p>Keamanan berlapis. Jika satu lapisan jebol (mis. kata sandi bocor), lapisan lain (kunci SSH, pembatasan jaringan, backup) masih menahan dampaknya.</p></div>
+      <div class="card"><span class="num-badge">3</span><h3>Permukaan Serangan Kecil</h3><p>Setiap layanan yang berjalan dan port yang terbuka adalah pintu potensial. Yang tidak dipakai, matikan. Yang dipakai, batasi siapa yang boleh mengetuk.</p></div>
+    </div>
+
+    <h2>Enam pilar hardening server</h2>
+    <div class="grid c3">
+      <div class="card pillar"><div class="ico" aria-hidden="true">🔄</div><h3>1. Update &amp; Patch</h3><p>Celah keamanan yang sudah diketahui publik ditutup lewat pembaruan. Server yang lama tidak diperbarui adalah target empuk serangan otomatis.</p></div>
+      <div class="card pillar"><div class="ico" aria-hidden="true">👤</div><h3>2. Akun &amp; Kata Sandi</h3><p>Ganti semua kredensial bawaan, nonaktifkan akun tak terpakai, pakai kata sandi panjang dan unik, dan pisahkan akun admin dari akun harian.</p></div>
+      <div class="card pillar"><div class="ico" aria-hidden="true">🚪</div><h3>3. Layanan &amp; Port</h3><p>Matikan layanan warisan tak terenkripsi seperti Telnet dan FTP anonim. Database jangan dibuka ke publik — cukup dengarkan dari <span class="mono">localhost</span>.</p></div>
+      <div class="card pillar"><div class="ico" aria-hidden="true">🔑</div><h3>4. Akses Jarak Jauh (SSH)</h3><p>Larang login <span class="mono">root</span> langsung, gunakan kunci SSH, batasi percobaan login, dan pasang penangkal <em>brute force</em> seperti Fail2ban.</p></div>
+      <div class="card pillar"><div class="ico" aria-hidden="true">🗄️</div><h3>5. Backup 3-2-1</h3><p>3 salinan data, di 2 media berbeda, 1 di antaranya <em>offline</em>/di luar lokasi. Dan yang paling penting: uji pemulihannya (<em>restore</em>).</p></div>
+      <div class="card pillar"><div class="ico" aria-hidden="true">📜</div><h3>6. Log &amp; Pemantauan</h3><p>Catat siapa login, kapan, dan dari mana. Tanpa log, serangan bisa berlangsung berbulan-bulan tanpa ketahuan.</p></div>
+    </div>
+
+    <h2>Port layanan yang wajib dikenal</h2>
+    <p class="lead">Port adalah “nomor pintu” layanan di server. Kenali mana yang aman dibuka, mana yang harus ditutup.</p>
+    <div class="portrows">
+      <div class="portrow"><span class="port">22 · SSH</span><span class="desc">Akses jarak jauh terenkripsi untuk admin. Boleh dibuka, tapi perkeras konfigurasinya.</span><span class="pill warn">Perkeras</span></div>
+      <div class="portrow"><span class="port">80 · HTTP</span><span class="desc">Web tanpa enkripsi. Untuk publik, arahkan ke HTTPS.</span><span class="pill warn">Alihkan</span></div>
+      <div class="portrow"><span class="port">443 · HTTPS</span><span class="desc">Web terenkripsi (TLS). Pintu utama layanan web.</span><span class="pill ok">Aman dibuka</span></div>
+      <div class="portrow"><span class="port">21 · FTP</span><span class="desc">Transfer berkas lama, kata sandi terkirim sebagai teks biasa. Ganti SFTP/SCP.</span><span class="pill bad">Matikan</span></div>
+      <div class="portrow"><span class="port">23 · Telnet</span><span class="desc">Akses jarak jauh tanpa enkripsi — semua ketikan bisa disadap. Warisan berbahaya.</span><span class="pill bad">Matikan</span></div>
+      <div class="portrow"><span class="port">3306 · MySQL</span><span class="desc">Database. Jangan pernah dibuka ke internet; cukup dari aplikasi lokal.</span><span class="pill bad">Batasi lokal</span></div>
+      <div class="portrow"><span class="port">3389 · RDP</span><span class="desc">Remote Desktop Windows. Target favorit ransomware bila terbuka bebas.</span><span class="pill warn">Batasi ketat</span></div>
+    </div>
+
+    <h2>Glosarium mini</h2>
+    <dl class="gloss">
+      <div><dt>Patch</dt><dd>Pembaruan perangkat lunak yang menutup celah keamanan tertentu.</dd></div>
+      <div><dt>Brute force</dt><dd>Serangan menebak kata sandi berkali-kali secara otomatis sampai berhasil.</dd></div>
+      <div><dt>Root / Administrator</dt><dd>Akun dengan hak tertinggi; sekali jebol, seluruh server dikuasai penyerang.</dd></div>
+      <div><dt>localhost (127.0.0.1)</dt><dd>Alamat server itu sendiri. Layanan yang hanya mendengar di sini tidak bisa diakses dari jaringan.</dd></div>
+      <div><dt>Kunci SSH</dt><dd>Pasangan kunci kriptografi pengganti kata sandi; jauh lebih sulit ditebak.</dd></div>
+      <div><dt>Ransomware</dt><dd>Malware yang mengenkripsi data dan meminta tebusan. Backup offline adalah penangkalnya.</dd></div>
+    </dl>
+
+    <div class="rowbtns"><button class="btn" data-goto="simulasi">Lanjut ke Simulasi →</button></div>
+  </section>
+
+  <!-- ================= SIMULASI ================= -->
+  <section class="tabpage" id="tab-simulasi">
+    <p class="kicker">Simulasi · Server Virtual SRV-LAB-01</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">Enam misi hardening</h1>
+    <p class="lead">Selesaikan misi berurutan. Setiap misi yang tuntas menaikkan Skor Hardening dan mengubah status server di panel kiri. Salah pilih tidak apa-apa — baca umpan baliknya, lalu coba lagi.</p>
+
+    <div class="sim-layout">
+      <div class="sim-side">
+        <div class="card">
+          <h3 style="margin:0">Status sistem</h3>
+          <ul class="syslist">
+            <li><span>Akun bawaan</span><span class="pill bad" id="sys-akun">admin/admin aktif</span></li>
+            <li><span>Pembaruan OS</span><span class="pill warn" id="sys-update">87 paket tertunda</span></li>
+            <li><span>Telnet (23)</span><span class="pill bad" id="sys-telnet">terbuka</span></li>
+            <li><span>FTP anonim (21)</span><span class="pill bad" id="sys-ftp">terbuka</span></li>
+            <li><span>MySQL (3306)</span><span class="pill bad" id="sys-mysql">publik</span></li>
+            <li><span>SSH (22)</span><span class="pill warn" id="sys-ssh">root + password</span></li>
+            <li><span>HTTP (80)</span><span class="pill ok">berjalan</span></li>
+            <li><span>Backup</span><span class="pill bad" id="sys-backup">tidak ada</span></li>
+            <li><span>Log login</span><span class="pill warn" id="sys-log">tidak dipantau</span></li>
+          </ul>
+        </div>
+
+        <div class="terminal">
+          <div class="thead" aria-hidden="true">
+            <span class="dot" style="background:#ff5a4e"></span><span class="dot" style="background:#ffb020"></span><span class="dot" style="background:#3ddc84"></span>
+          </div>
+          <div class="term-out" id="termOut">Selamat datang di terminal SRV-LAB-01.
+Ketik "help" untuk melihat perintah yang bisa dicoba.</div>
+          <form class="term-in" id="termForm">
+            <span aria-hidden="true">$</span>
+            <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Perintah terminal" placeholder="ketik perintah, lalu Enter">
+          </form>
+          <p class="term-hint">coba: help · ss -tuln · whoami · systemctl status ssh</p>
+        </div>
+      </div>
+
+      <div id="missions">
+
+        <!-- MISI 1 -->
+        <article class="mission" id="misi1">
+          <div class="m-head"><span class="num-badge">1</span>
+            <div><h3>Audit Awal</h3><p class="sub">Jangan asal mengubah. Pindai dulu, baru perbaiki yang paling berbahaya.</p></div>
+            <span class="m-state pill warn" data-state>Berlangsung</span>
+          </div>
+          <div class="m-body">
+            <button class="btn small" id="btnScan">▶ Jalankan Pemindaian Keamanan</button>
+            <div class="scan-out" id="scanOut" aria-live="polite"></div>
+            <div class="q" id="q1" hidden>
+              <p>Berdasarkan hasil pindaian, apa prioritas perbaikan pertama?</p>
+              <div class="opts" data-group="m1">
+                <button class="opt" data-correct="0">Mengganti wallpaper dan tema server agar terlihat profesional</button>
+                <button class="opt" data-correct="1">Mengganti kata sandi bawaan <code>admin/admin</code> dan menutup layanan tak terenkripsi</button>
+                <button class="opt" data-correct="0">Menambah RAM agar server lebih kencang</button>
+                <button class="opt" data-correct="0">Membuka semua port supaya tidak ada layanan yang terhalang</button>
+              </div>
+            </div>
+            <div class="rowbtns"><button class="btn small" data-check="1" disabled id="check1">Periksa Jawaban</button></div>
+            <div class="feedback" data-fb="1" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- MISI 2 -->
+        <article class="mission locked" id="misi2">
+          <div class="m-head"><span class="num-badge">2</span>
+            <div><h3>Amankan Akun</h3><p class="sub">Kredensial bawaan adalah undangan terbuka bagi penyerang.</p></div>
+            <span class="m-state pill off" data-state>Terkunci</span>
+          </div>
+          <div class="m-body">
+            <div class="q"><p>Akun bawaan <span class="mono">admin</span> dengan kata sandi <span class="mono">admin</span> masih aktif. Tindakan terbaik?</p>
+              <div class="opts" data-group="m2a">
+                <button class="opt" data-correct="0">Biarkan saja, toh hanya orang sekolah yang tahu</button>
+                <button class="opt" data-correct="1">Ganti dengan kata sandi panjang &amp; unik, atau nonaktifkan akun bawaan dan buat akun admin bernama khusus</button>
+                <button class="opt" data-correct="0">Ganti nama akunnya saja, kata sandinya tetap</button>
+              </div>
+            </div>
+            <div class="q"><p>30 siswa akan memakai server untuk praktikum. Hak akses mereka?</p>
+              <div class="opts" data-group="m2b">
+                <button class="opt" data-correct="0">Semua diberi hak administrator agar tidak repot</button>
+                <button class="opt" data-correct="0">Satu akun <code>root</code> dipakai bergantian</button>
+                <button class="opt" data-correct="1">Akun pribadi masing-masing dengan hak terbatas (least privilege), tanpa hak admin</button>
+              </div>
+            </div>
+            <div class="q"><p>Kebijakan kata sandi yang sehat untuk server?</p>
+              <div class="opts" data-group="m2c">
+                <button class="opt" data-correct="1">Minimal 12 karakter, unik untuk server ini, tidak memakai nama sekolah/tanggal lahir</button>
+                <button class="opt" data-correct="0">6 angka saja supaya mudah dihafal semua guru</button>
+                <button class="opt" data-correct="0">Sama untuk semua akun agar gampang dibagikan</button>
+              </div>
+            </div>
+            <div class="rowbtns"><button class="btn small" data-check="2">Terapkan Pengaturan Akun</button></div>
+            <div class="feedback" data-fb="2" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- MISI 3 -->
+        <article class="mission locked" id="misi3">
+          <div class="m-head"><span class="num-badge">3</span>
+            <div><h3>Update &amp; Patch</h3><p class="sub">87 paket tertunda, termasuk perbaikan celah keamanan kritis.</p></div>
+            <span class="m-state pill off" data-state>Terkunci</span>
+          </div>
+          <div class="m-body">
+            <p>Klik perintah dalam <strong>urutan yang benar</strong> untuk memperbarui server dengan aman. Hati-hati, ada perintah jebakan!</p>
+            <div class="cmdchips" id="cmdChips">
+              <button class="cmdchip" data-step="2">sudo apt upgrade -y</button>
+              <button class="cmdchip" data-step="x">sudo rm -rf /</button>
+              <button class="cmdchip" data-step="1">sudo apt update</button>
+              <button class="cmdchip" data-step="4">sudo reboot</button>
+              <button class="cmdchip" data-step="3">sudo apt autoremove -y</button>
+            </div>
+            <div class="seqline" id="seqLine">admin@srv-lab-01:~$ <span id="seqText">…</span></div>
+            <div class="rowbtns">
+              <button class="btn small" data-check="3">Jalankan Urutan Ini</button>
+              <button class="btn small ghost" id="btnSeqReset">Ulangi Urutan</button>
+            </div>
+            <div class="feedback" data-fb="3" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- MISI 4 -->
+        <article class="mission locked" id="misi4">
+          <div class="m-head"><span class="num-badge">4</span>
+            <div><h3>Matikan Layanan Berbahaya</h3><p class="sub">Atur sakelar tiap layanan: yang dibutuhkan tetap menyala, yang berbahaya dimatikan/dibatasi.</p></div>
+            <span class="m-state pill off" data-state>Terkunci</span>
+          </div>
+          <div class="m-body" id="svcList">
+            <div class="svc-row">
+              <div><b>Telnet · port 23</b><p>Akses jarak jauh tanpa enkripsi. Kata sandi terkirim sebagai teks biasa.</p></div>
+              <div><label class="switch"><input type="checkbox" id="svc-telnet" checked aria-label="Telnet aktif"></label><div class="svc-state" data-svcstate="svc-telnet">MENYALA</div></div>
+            </div>
+            <div class="svc-row">
+              <div><b>FTP anonim · port 21</b><p>Siapa pun bisa masuk tanpa kata sandi dan mengunggah berkas.</p></div>
+              <div><label class="switch"><input type="checkbox" id="svc-ftp" checked aria-label="FTP anonim aktif"></label><div class="svc-state" data-svcstate="svc-ftp">MENYALA</div></div>
+            </div>
+            <div class="svc-row">
+              <div><b>MySQL terbuka ke publik · port 3306</b><p>Database nilai siswa bisa diketuk dari jaringan mana pun. Sakelar ini = “terbuka ke publik”.</p></div>
+              <div><label class="switch"><input type="checkbox" id="svc-mysql" checked aria-label="MySQL terbuka ke publik"></label><div class="svc-state" data-svcstate="svc-mysql">PUBLIK</div></div>
+            </div>
+            <div class="svc-row">
+              <div><b>HTTP · port 80</b><p>Web internal sekolah untuk materi praktikum. Masih dipakai setiap hari.</p></div>
+              <div><label class="switch"><input type="checkbox" id="svc-http" checked aria-label="HTTP aktif"></label><div class="svc-state" data-svcstate="svc-http">MENYALA</div></div>
+            </div>
+            <div class="svc-row">
+              <div><b>SSH · port 22</b><p>Jalan masuk admin untuk mengelola server dari ruang guru.</p></div>
+              <div><label class="switch"><input type="checkbox" id="svc-ssh" checked aria-label="SSH aktif"></label><div class="svc-state" data-svcstate="svc-ssh">MENYALA</div></div>
+            </div>
+            <div class="rowbtns"><button class="btn small" data-check="4">Terapkan Konfigurasi Layanan</button></div>
+            <div class="feedback" data-fb="4" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- MISI 5 -->
+        <article class="mission locked" id="misi5">
+          <div class="m-head"><span class="num-badge">5</span>
+            <div><h3>Perkeras SSH</h3><p class="sub">Pilih baris konfigurasi <span class="mono">sshd_config</span> yang aman. Boleh pilih lebih dari satu.</p></div>
+            <span class="m-state pill off" data-state>Terkunci</span>
+          </div>
+          <div class="m-body">
+            <div class="opts" data-group="m5" data-multi="1">
+              <button class="opt" data-correct="1"><code>PermitRootLogin no</code> — root tidak bisa login langsung</button>
+              <button class="opt" data-correct="0"><code>PermitEmptyPasswords yes</code> — boleh login tanpa kata sandi</button>
+              <button class="opt" data-correct="1"><code>PasswordAuthentication no</code> — hanya kunci SSH yang diterima</button>
+              <button class="opt" data-correct="1"><code>MaxAuthTries 3</code> — maksimal 3 kali percobaan login</button>
+              <button class="opt" data-correct="0"><code>AllowUsers *</code> — semua akun boleh masuk lewat SSH</button>
+            </div>
+            <div class="q"><p>Tambahan penangkal serangan <em>brute force</em> yang tepat?</p>
+              <div class="opts" data-group="m5b">
+                <button class="opt" data-correct="1">Pasang Fail2ban: IP yang gagal login berkali-kali diblokir sementara</button>
+                <button class="opt" data-correct="0">Ganti nama server menjadi nama yang lucu</button>
+                <button class="opt" data-correct="0">Matikan pencatatan log agar penyerang tidak tahu</button>
+              </div>
+            </div>
+            <div class="rowbtns"><button class="btn small" data-check="5">Simpan &amp; Muat Ulang SSH</button></div>
+            <div class="feedback" data-fb="5" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- MISI 6 -->
+        <article class="mission locked" id="misi6">
+          <div class="m-head"><span class="num-badge">6</span>
+            <div><h3>Backup &amp; Log</h3><p class="sub">Hardening tanpa backup itu seperti berkendara tanpa rem cadangan.</p></div>
+            <span class="m-state pill off" data-state>Terkunci</span>
+          </div>
+          <div class="m-body">
+            <div class="q"><p>Rencana backup yang mengikuti aturan 3-2-1?</p>
+              <div class="opts" data-group="m6a">
+                <button class="opt" data-correct="0">Satu salinan di folder yang sama dengan data asli</button>
+                <button class="opt" data-correct="1">3 salinan: di server, di NAS sekolah, dan 1 hard disk eksternal yang disimpan offline</button>
+                <button class="opt" data-correct="0">Backup hanya saat ingat, misalnya setahun sekali</button>
+              </div>
+            </div>
+            <div class="q"><p>Backup sudah terjadwal otomatis tiap malam. Langkah berikutnya yang sering dilupakan?</p>
+              <div class="opts" data-group="m6b">
+                <button class="opt" data-correct="1">Uji pemulihan (restore) secara berkala untuk memastikan backup benar-benar bisa dipakai</button>
+                <button class="opt" data-correct="0">Hapus backup lama setiap hari agar hemat ruang</button>
+                <button class="opt" data-correct="0">Bagikan kata sandi backup ke semua siswa</button>
+              </div>
+            </div>
+            <div class="q"><p>Log menunjukkan 400 percobaan login gagal dari satu IP semalam. Artinya?</p>
+              <div class="opts" data-group="m6c">
+                <button class="opt" data-correct="0">Normal, abaikan saja</button>
+                <button class="opt" data-correct="0">Server sedang rajin bekerja</button>
+                <button class="opt" data-correct="1">Kemungkinan serangan brute force — periksa, blokir IP tersebut, dan laporkan ke guru/admin</button>
+              </div>
+            </div>
+            <div class="rowbtns"><button class="btn small" data-check="6">Aktifkan Backup &amp; Pemantauan</button></div>
+            <div class="feedback" data-fb="6" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <div class="card" id="simDone" hidden>
+          <h3>🏆 Server berhasil di-hardening!</h3>
+          <p>Skor keamanan mencapai <strong>100%</strong>. Lanjutkan ke <strong>Latihan</strong> dan <strong>Kuis</strong> untuk membuktikan pemahamanmu, lalu isi <strong>Daftar Periksa</strong> dan unduh laporan hasil lab.</p>
+          <div class="rowbtns">
+            <button class="btn small" data-goto="latihan">Ke Latihan →</button>
+            <button class="btn small ghost" data-goto="kuis">Langsung Kuis</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LATIHAN ================= -->
+  <section class="tabpage" id="tab-latihan">
+    <p class="kicker">Latihan Klasifikasi</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">Aman atau berisiko?</h1>
+    <p class="lead">Baca tiap kondisi server, lalu tentukan: <strong>aman</strong> atau <strong>berisiko</strong>. Ada 10 soal, penjelasan muncul setelah kamu menjawab.</p>
+    <div class="card" id="latihanCard">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="chip">Soal <b id="latNo">1/10</b></span>
+        <span class="chip">Benar <b id="latScore">0</b></span>
+      </div>
+      <div class="progress"><i id="latProg"></i></div>
+      <p class="bigq" id="latQ"></p>
+      <div class="classify">
+        <button id="latAman">🟢 Aman</button>
+        <button id="latRisiko">🔴 Berisiko</button>
+      </div>
+      <div class="feedback" id="latFb" aria-live="polite"></div>
+      <div class="rowbtns"><button class="btn small" id="latNext" hidden>Soal Berikutnya →</button></div>
+    </div>
+    <div class="card result-box" id="latihanResult" hidden>
+      <p class="kicker">Hasil Latihan</p>
+      <div class="score-big" id="latFinal">0/10</div>
+      <p id="latMsg"></p>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn small" id="latRetry">Ulangi Latihan</button>
+        <button class="btn small ghost" data-goto="kuis">Lanjut Kuis →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KUIS ================= -->
+  <section class="tabpage" id="tab-kuis">
+    <p class="kicker">Kuis · 10 Soal</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">Uji pemahamanmu</h1>
+    <p class="lead">Nilai kelulusan minimal <strong>70</strong>. Setiap jawaban langsung dibahas — baca pembahasannya, itu bagian belajarnya.</p>
+    <div class="card" id="kuisCard">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="chip">Soal <b id="kuisNo">1/10</b></span>
+        <span class="chip">Skor sementara <b id="kuisScore">0</b></span>
+      </div>
+      <div class="progress"><i id="kuisProg"></i></div>
+      <p class="bigq" id="kuisQ"></p>
+      <div class="opts" id="kuisOpts"></div>
+      <div class="feedback" id="kuisFb" aria-live="polite"></div>
+      <div class="rowbtns"><button class="btn small" id="kuisNext" hidden>Soal Berikutnya →</button></div>
+    </div>
+    <div class="card result-box" id="kuisResult" hidden>
+      <p class="kicker">Hasil Kuis</p>
+      <div class="score-big" id="kuisFinal">0</div>
+      <p id="kuisMsg"></p>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn small" id="kuisRetry">Ulangi Kuis</button>
+        <button class="btn small ghost" data-goto="periksa">Ke Daftar Periksa →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DAFTAR PERIKSA ================= -->
+  <section class="tabpage" id="tab-periksa">
+    <p class="kicker">Daftar Periksa &amp; Laporan</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">Checklist hardening server</h1>
+    <p class="lead">Item yang sudah kamu kerjakan di simulasi tercentang otomatis. Gunakan daftar ini sebagai pegangan saat praktik di lab sungguhan — selalu dengan izin dan pendampingan guru.</p>
+    <ul class="checklist" id="checklist">
+      <li data-misi="1"><span class="box"></span><div><strong>Audit awal</strong><small>Pindai layanan &amp; port yang terbuka sebelum mengubah apa pun.</small></div></li>
+      <li data-misi="2"><span class="box"></span><div><strong>Akun aman</strong><small>Kredensial bawaan diganti, akun tak terpakai dinonaktifkan, hak akses seminimal mungkin.</small></div></li>
+      <li data-misi="3"><span class="box"></span><div><strong>Update &amp; patch</strong><small>Sistem operasi dan aplikasi diperbarui; aktifkan pembaruan keamanan otomatis bila memungkinkan.</small></div></li>
+      <li data-misi="4"><span class="box"></span><div><strong>Layanan berbahaya mati</strong><small>Telnet &amp; FTP anonim dimatikan, database hanya mendengar dari localhost.</small></div></li>
+      <li data-misi="5"><span class="box"></span><div><strong>SSH diperkeras</strong><small>Tanpa login root, kunci SSH, batas percobaan, Fail2ban aktif.</small></div></li>
+      <li data-misi="6"><span class="box"></span><div><strong>Backup 3-2-1 &amp; log</strong><small>Backup terjadwal + salinan offline, uji restore, log login dipantau.</small></div></li>
+    </ul>
+
+    <div class="card">
+      <h3>Refleksi &amp; laporan hasil lab</h3>
+      <label class="field" for="inpNama">Nama</label>
+      <input class="text" id="inpNama" type="text" placeholder="Nama lengkapmu" autocomplete="name">
+      <label class="field" for="inpKelas">Kelas</label>
+      <input class="text" id="inpKelas" type="text" placeholder="Contoh: X RPL 1">
+      <label class="field" for="inpRefleksi">Refleksi: celah apa yang menurutmu paling berbahaya, dan mengapa?</label>
+      <textarea class="text" id="inpRefleksi" placeholder="Tulis 2–4 kalimat dengan bahasamu sendiri…"></textarea>
+      <div class="rowbtns">
+        <button class="btn small" id="btnUnduh">⬇ Unduh Laporan (.txt)</button>
+        <button class="btn small ghost" id="btnSalin">Salin Ringkasan</button>
+      </div>
+      <div class="feedback" id="laporanFb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    Lab Maya Keamanan Siber · Hardening OS &amp; Layanan Server · Kelas X SMK. Semua server, akun, dan data dalam lab ini fiktif untuk keperluan pembelajaran. Praktik hardening sungguhan hanya pada perangkat milik sendiri/sekolah dengan izin guru.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  /* ---------- state ---------- */
+  var state = {
+    score: 12,
+    misiDone: {},          // 1..6 -> true
+    latihan: null,         // {benar,total}
+    kuis: null             // {nilai,benar,total}
+  };
+  var MISI_POIN = {1:10, 2:16, 3:14, 4:20, 5:16, 6:12}; // total 88 + 12 awal = 100
+
+  function renderScore(){
+    $("#meterFill").style.width = state.score + "%";
+    $("#meterVal").textContent = state.score + "%";
+    $("#meter").setAttribute("aria-valuenow", state.score);
+    var done = Object.keys(state.misiDone).length;
+    $("#chipMisi").textContent = done + "/6";
+    $("#chipLatihan").textContent = state.latihan ? state.latihan.benar + "/" + state.latihan.total : "–";
+    $("#chipKuis").textContent = state.kuis ? state.kuis.nilai : "–";
+  }
+
+  /* ---------- tabs ---------- */
+  function gotoTab(name){
+    $$(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"); });
+    $$(".tabpage").forEach(function(p){ p.classList.toggle("active", p.id === "tab-" + name); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  $$(".tab").forEach(function(t){ t.addEventListener("click", function(){ gotoTab(t.dataset.tab); }); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ gotoTab(b.dataset.goto); }); });
+
+  /* ---------- option groups (single & multi) ---------- */
+  $$(".opts[data-group]").forEach(function(group){
+    var multi = group.dataset.multi === "1";
+    $$(".opt", group).forEach(function(opt){
+      opt.addEventListener("click", function(){
+        if (multi){ opt.classList.toggle("sel"); }
+        else {
+          $$(".opt", group).forEach(function(o){ o.classList.remove("sel"); });
+          opt.classList.add("sel");
+        }
+      });
+    });
+  });
+  function groupCorrect(name){
+    var g = $('.opts[data-group="' + name + '"]');
+    if (!g) return false;
+    var opts = $$(".opt", g);
+    if (g.dataset.multi === "1"){
+      return opts.every(function(o){
+        return (o.dataset.correct === "1") === o.classList.contains("sel");
+      });
+    }
+    var sel = $(".opt.sel", g);
+    return !!sel && sel.dataset.correct === "1";
+  }
+  function groupAnswered(name){
+    var g = $('.opts[data-group="' + name + '"]');
+    return !!g && !!$(".opt.sel", g);
+  }
+
+  /* ---------- feedback & mission completion ---------- */
+  function feedback(n, ok, msg){
+    var fb = $('[data-fb="' + n + '"]');
+    fb.className = "feedback show " + (ok ? "ok" : "no");
+    fb.innerHTML = msg;
+  }
+  function setPill(id, cls, text){
+    var el = document.getElementById(id);
+    if (el){ el.className = "pill " + cls; el.textContent = text; }
+  }
+  function setLed(id, cls, stId, stCls, stText){
+    var led = document.getElementById(id);
+    if (led) led.className = "led " + cls;
+    var st = document.getElementById(stId);
+    if (st){ st.className = "st " + stCls; st.textContent = stText; }
+  }
+  var EFEK = {
+    2: function(){
+      setPill("sys-akun","ok","aman · hak terbatas");
+      setLed("led-akun","ok","st-akun","ok","aman");
+    },
+    3: function(){
+      setPill("sys-update","ok","terbaru");
+      setLed("led-update","ok","st-update","ok","terbaru");
+    },
+    4: function(){
+      setPill("sys-telnet","off","mati");
+      setPill("sys-ftp","off","mati");
+      setPill("sys-mysql","ok","localhost saja");
+      setLed("led-telnet","off","st-telnet","off","mati");
+    },
+    5: function(){
+      setPill("sys-ssh","ok","kunci · tanpa root");
+      setLed("led-ssh","ok","st-ssh","ok","kunci SSH");
+    },
+    6: function(){
+      setPill("sys-backup","ok","3-2-1 terjadwal");
+      setPill("sys-log","ok","dipantau");
+      setLed("led-backup","ok","st-backup","ok","3-2-1 aktif");
+    }
+  };
+  function completeMission(n, msg){
+    if (!state.misiDone[n]){
+      state.misiDone[n] = true;
+      state.score += MISI_POIN[n];
+      var card = document.getElementById("misi" + n);
+      card.classList.add("done");
+      var st = $("[data-state]", card);
+      st.className = "m-state pill ok"; st.textContent = "✓ Selesai";
+      var next = document.getElementById("misi" + (n + 1));
+      if (next && next.classList.contains("locked")){
+        next.classList.remove("locked");
+        var nst = $("[data-state]", next);
+        nst.className = "m-state pill warn"; nst.textContent = "Berlangsung";
+      }
+      if (EFEK[n]) EFEK[n]();
+      var li = $('#checklist li[data-misi="' + n + '"]');
+      if (li){ li.classList.add("auto"); $(".box", li).textContent = "✓"; }
+      renderScore();
+      if (Object.keys(state.misiDone).length === 6){
+        $("#simDone").hidden = false;
+      }
+    }
+    feedback(n, true, msg);
+  }
+
+  /* ---------- misi 1: scan ---------- */
+  var scanLines = [
+    "[*] Memindai SRV-LAB-01 (192.168.10.10) …",
+    "[!] Port 23/tcp  Telnet        TERBUKA  — tanpa enkripsi",
+    "[!] Port 21/tcp  FTP anonim    TERBUKA  — tanpa kata sandi",
+    "[!] Port 3306/tcp MySQL        TERBUKA ke seluruh jaringan",
+    "[!] Akun bawaan admin/admin   masih aktif",
+    "[!] 87 paket belum diperbarui (3 celah kritis)",
+    "[!] SSH: login root + kata sandi diizinkan",
+    "[!] Backup: tidak ditemukan",
+    "[*] Pindaian selesai: 7 temuan, 4 di antaranya kritis."
+  ];
+  $("#btnScan").addEventListener("click", function(){
+    var out = $("#scanOut");
+    out.classList.add("show");
+    out.textContent = "";
+    this.disabled = true;
+    var i = 0, btn = this;
+    (function step(){
+      if (i < scanLines.length){
+        out.textContent += scanLines[i] + "\n";
+        i++; setTimeout(step, 260);
+      } else {
+        $("#q1").hidden = false;
+        $("#check1").disabled = false;
+        btn.textContent = "✓ Pemindaian Selesai";
+      }
+    })();
+  });
+
+  /* ---------- misi 3: urutan perintah ---------- */
+  var seq = [];
+  function renderSeq(){
+    $("#seqText").textContent = seq.length ? seq.map(function(s){ return s.cmd; }).join("  →  ") : "…";
+  }
+  $$("#cmdChips .cmdchip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      if (chip.classList.contains("used")) return;
+      chip.classList.add("used");
+      seq.push({cmd: chip.textContent.trim(), step: chip.dataset.step});
+      renderSeq();
+    });
+  });
+  $("#btnSeqReset").addEventListener("click", function(){
+    seq = [];
+    $$("#cmdChips .cmdchip").forEach(function(c){ c.classList.remove("used"); });
+    renderSeq();
+  });
+
+  /* ---------- misi 4: sakelar layanan ---------- */
+  $$("#svcList input[type=checkbox]").forEach(function(sw){
+    sw.addEventListener("change", function(){
+      var lab = $('[data-svcstate="' + sw.id + '"]');
+      if (sw.id === "svc-mysql") lab.textContent = sw.checked ? "PUBLIK" : "LOKAL";
+      else lab.textContent = sw.checked ? "MENYALA" : "MATI";
+    });
+  });
+
+  /* ---------- pemeriksaan misi ---------- */
+  var PERIKSA = {
+    1: function(){
+      if (!groupAnswered("m1")) return feedback(1,false,"Pilih dulu jawabanmu, lalu periksa lagi.");
+      if (groupCorrect("m1")) completeMission(1,"✅ Tepat! Audit menunjukkan kredensial bawaan dan layanan tak terenkripsi adalah pintu masuk termudah bagi penyerang. Kita perbaiki satu per satu — mulai dari akun. <strong>+10 poin</strong>");
+      else feedback(1,false,"Belum tepat. Lihat lagi hasil pindaian: mana yang membuat orang asing bisa masuk tanpa usaha? Itu prioritasnya.");
+    },
+    2: function(){
+      if (!["m2a","m2b","m2c"].every(groupAnswered)) return feedback(2,false,"Jawab ketiga pertanyaan dulu ya.");
+      if (["m2a","m2b","m2c"].every(groupCorrect))
+        completeMission(2,"✅ Akun aman! Kata sandi bawaan diganti, siswa memakai akun terbatas masing-masing, dan kebijakan kata sandi diperketat. Ini prinsip <em>least privilege</em> dalam praktik. <strong>+16 poin</strong>");
+      else feedback(2,false,"Masih ada yang kurang aman. Ingat: jangan pernah biarkan kredensial bawaan, jangan bagi-bagi hak admin, dan kata sandi harus panjang serta unik.");
+    },
+    3: function(){
+      var steps = seq.map(function(s){ return s.step; }).join(",");
+      if (seq.some(function(s){ return s.step === "x"; }))
+        return feedback(3,false,"⛔ Berhenti! <span class='mono'>sudo rm -rf /</span> menghapus seluruh isi server. Perintah itu tidak pernah jadi bagian dari update. Ulangi urutannya.");
+      if (steps === "1,2,3,4")
+        completeMission(3,"✅ Server terbarui! Urutannya: <span class='mono'>apt update</span> (segarkan daftar paket) → <span class='mono'>apt upgrade</span> (pasang pembaruan) → <span class='mono'>autoremove</span> (bersihkan sisa) → <span class='mono'>reboot</span> bila kernel ikut diperbarui. 87 paket terpasang, 3 celah kritis tertutup. <strong>+14 poin</strong>");
+      else feedback(3,false,"Urutannya belum pas. Petunjuk: daftar paket harus disegarkan dulu sebelum memasang pembaruan, dan restart adalah langkah terakhir.");
+    },
+    4: function(){
+      var telnet = $("#svc-telnet").checked, ftp = $("#svc-ftp").checked,
+          mysqlPublik = $("#svc-mysql").checked, http = $("#svc-http").checked, ssh = $("#svc-ssh").checked;
+      if (!telnet && !ftp && !mysqlPublik && http && ssh)
+        completeMission(4,"✅ Permukaan serangan menyusut drastis! Telnet &amp; FTP anonim mati, MySQL kini hanya mendengar dari <span class='mono'>localhost</span>, sementara HTTP dan SSH yang memang dibutuhkan tetap berjalan. <strong>+20 poin</strong>");
+      else {
+        var masalah = [];
+        if (telnet) masalah.push("Telnet masih menyala — kata sandi bisa disadap");
+        if (ftp) masalah.push("FTP anonim masih terbuka untuk siapa pun");
+        if (mysqlPublik) masalah.push("MySQL masih terbuka ke publik");
+        if (!http) masalah.push("HTTP dimatikan padahal web materi praktikum masih dipakai");
+        if (!ssh) masalah.push("SSH dimatikan — admin kehilangan jalan masuknya sendiri");
+        feedback(4,false,"Belum pas: " + masalah.join("; ") + ". Hardening bukan mematikan segalanya, tapi mematikan yang berbahaya dan membatasi yang perlu.");
+      }
+    },
+    5: function(){
+      if (!groupAnswered("m5") || !groupAnswered("m5b")) return feedback(5,false,"Pilih konfigurasi SSH dan penangkal brute force-nya dulu.");
+      if (groupCorrect("m5") && groupCorrect("m5b"))
+        completeMission(5,"✅ SSH sekokoh benteng! Root tidak bisa login langsung, hanya kunci SSH yang diterima, percobaan dibatasi 3 kali, dan Fail2ban memblokir penebak kata sandi. <strong>+16 poin</strong>");
+      else feedback(5,false,"Ada pilihan yang justru melemahkan SSH. Periksa lagi: baris mana yang mengizinkan masuk tanpa kata sandi atau membuka pintu untuk semua akun?");
+    },
+    6: function(){
+      if (!["m6a","m6b","m6c"].every(groupAnswered)) return feedback(6,false,"Jawab ketiga pertanyaan dulu ya.");
+      if (["m6a","m6b","m6c"].every(groupCorrect))
+        completeMission(6,"✅ Lengkap! Backup 3-2-1 terjadwal dengan salinan offline, uji restore berkala, dan log login dipantau. Server SRV-LAB-01 kini ter-hardening penuh: <strong>skor 100%</strong>! <strong>+12 poin</strong>");
+      else feedback(6,false,"Belum tepat. Ingat aturan 3-2-1, backup yang belum diuji restore belum bisa dipercaya, dan ratusan login gagal adalah tanda serangan.");
+    }
+  };
+  $$("[data-check]").forEach(function(btn){
+    btn.addEventListener("click", function(){ PERIKSA[btn.dataset.check](); });
+  });
+
+  /* ---------- terminal bebas ---------- */
+  var termOut = $("#termOut");
+  function termPrint(txt){ termOut.textContent += "\n" + txt; termOut.scrollTop = termOut.scrollHeight; }
+  function portsText(){
+    var baris = ["Proto  Port    Layanan        Status"];
+    baris.push("tcp    22      ssh            " + (state.misiDone[5] ? "terbuka (kunci SSH)" : "terbuka (root+password)"));
+    baris.push("tcp    80      http           terbuka");
+    if (!state.misiDone[4]){
+      baris.push("tcp    23      telnet         TERBUKA — berbahaya!");
+      baris.push("tcp    21      ftp-anonim     TERBUKA — berbahaya!");
+      baris.push("tcp    3306    mysql          TERBUKA ke publik!");
+    } else {
+      baris.push("tcp    3306    mysql          127.0.0.1 saja (lokal)");
+    }
+    return baris.join("\n");
+  }
+  $("#termForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = $("#termInput");
+    var cmd = input.value.trim();
+    if (!cmd) return;
+    termPrint("$ " + cmd);
+    input.value = "";
+    var c = cmd.toLowerCase().replace(/\s+/g," ");
+    if (c === "help")
+      termPrint("Perintah yang dikenal:\n  help                 daftar ini\n  ss -tuln             lihat port yang terbuka\n  whoami               siapa saya\n  systemctl status ssh status layanan SSH\n  sudo apt update      segarkan daftar paket\n  clear                bersihkan layar");
+    else if (c === "ss -tuln" || c === "netstat -tuln" || c === "ss -tlnp")
+      termPrint(portsText());
+    else if (c === "whoami")
+      termPrint(state.misiDone[2] ? "adminlab (akun admin khusus, bukan bawaan)" : "admin (akun bawaan — segera amankan di Misi 2!)");
+    else if (c === "systemctl status ssh" || c === "systemctl status sshd")
+      termPrint("● ssh.service — OpenSSH server\n   Active: active (running)\n   " + (state.misiDone[5] ? "PermitRootLogin no · kunci SSH saja · Fail2ban aktif" : "PermitRootLogin yes · kata sandi diterima (belum diperkeras)"));
+    else if (c === "sudo apt update")
+      termPrint(state.misiDone[3] ? "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nSemua paket sudah versi terbaru." : "Get:1 http://archive.ubuntu.com/ubuntu noble InRelease\n87 paket dapat diperbarui. Jalankan Misi 3 untuk memasangnya.");
+    else if (c === "clear")
+      termOut.textContent = "Terminal dibersihkan. Ketik \"help\" untuk bantuan.";
+    else if (c.indexOf("rm -rf") !== -1)
+      termPrint("⛔ Perintah ditolak di lab ini. Menghapus seluruh sistem bukan hardening!");
+    else
+      termPrint("bash: " + cmd.split(" ")[0] + ": perintah tidak dikenal di lab ini. Ketik \"help\".");
+  });
+
+  /* ---------- latihan klasifikasi ---------- */
+  var LATIHAN = [
+    {q:"Server memakai kata sandi bawaan dari pabrik karena “belum sempat diganti”.", aman:false, why:"Kredensial bawaan diketahui publik dan dicoba pertama kali oleh bot penyerang."},
+    {q:"Pembaruan keamanan OS dipasang otomatis setiap minggu.", aman:true, why:"Patch rutin menutup celah yang sudah diketahui publik sebelum sempat dieksploitasi."},
+    {q:"Database MySQL dibuka ke internet agar bisa diakses dari rumah.", aman:false, why:"Database tidak boleh terekspos publik. Gunakan VPN/SSH tunnel, atau batasi ke localhost."},
+    {q:"Login SSH hanya menerima kunci kriptografi, kata sandi dimatikan.", aman:true, why:"Kunci SSH praktis tidak bisa ditebak, jauh lebih kuat dari kata sandi."},
+    {q:"Semua guru memakai satu akun administrator bersama.", aman:false, why:"Tidak bisa dilacak siapa melakukan apa, dan satu kebocoran membahayakan semua. Akun pribadi + least privilege."},
+    {q:"Backup tersimpan di server, NAS, dan hard disk eksternal offline.", aman:true, why:"Itu pola 3-2-1: salinan offline menyelamatkan data dari ransomware."},
+    {q:"Layanan Telnet masih aktif untuk “jaga-jaga kalau SSH bermasalah”.", aman:false, why:"Telnet mengirim kata sandi sebagai teks biasa yang bisa disadap siapa pun di jaringan."},
+    {q:"Fail2ban memblokir IP setelah 5 kali gagal login.", aman:true, why:"Pembatasan percobaan membuat serangan brute force tidak praktis."},
+    {q:"Log login tidak pernah diperiksa sejak server dipasang.", aman:false, why:"Tanpa pemantauan log, serangan bisa berjalan lama tanpa terdeteksi."},
+    {q:"Akun siswa hanya bisa mengakses folder praktikumnya sendiri.", aman:true, why:"Least privilege: hak seminimal kebutuhan membatasi dampak bila akun disalahgunakan."}
+  ];
+  var latIdx = 0, latBenar = 0, latJawab = false;
+  function renderLatihan(){
+    var item = LATIHAN[latIdx];
+    $("#latNo").textContent = (latIdx+1) + "/" + LATIHAN.length;
+    $("#latScore").textContent = latBenar;
+    $("#latProg").style.width = (latIdx / LATIHAN.length * 100) + "%";
+    $("#latQ").textContent = item.q;
+    $("#latFb").className = "feedback";
+    $("#latNext").hidden = true;
+    ["latAman","latRisiko"].forEach(function(id){
+      var b = document.getElementById(id);
+      b.classList.remove("right","wrong"); b.disabled = false;
+    });
+    latJawab = false;
+  }
+  function jawabLatihan(pilihAman){
+    if (latJawab) return;
+    latJawab = true;
+    var item = LATIHAN[latIdx];
+    var benar = pilihAman === item.aman;
+    if (benar) latBenar++;
+    var btnBenar = document.getElementById(item.aman ? "latAman" : "latRisiko");
+    var btnPilih = document.getElementById(pilihAman ? "latAman" : "latRisiko");
+    btnBenar.classList.add("right");
+    if (!benar) btnPilih.classList.add("wrong");
+    ["latAman","latRisiko"].forEach(function(id){ document.getElementById(id).disabled = true; });
+    var fb = $("#latFb");
+    fb.className = "feedback show " + (benar ? "ok" : "no");
+    fb.innerHTML = (benar ? "✅ Benar! " : "❌ Kurang tepat. ") + item.why;
+    $("#latScore").textContent = latBenar;
+    $("#latProg").style.width = ((latIdx+1) / LATIHAN.length * 100) + "%";
+    var next = $("#latNext");
+    next.hidden = false;
+    next.textContent = latIdx === LATIHAN.length - 1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+  }
+  $("#latAman").addEventListener("click", function(){ jawabLatihan(true); });
+  $("#latRisiko").addEventListener("click", function(){ jawabLatihan(false); });
+  $("#latNext").addEventListener("click", function(){
+    if (latIdx < LATIHAN.length - 1){ latIdx++; renderLatihan(); }
+    else {
+      $("#latihanCard").hidden = true;
+      $("#latihanResult").hidden = false;
+      $("#latFinal").textContent = latBenar + "/" + LATIHAN.length;
+      $("#latMsg").textContent = latBenar >= 8 ? "Hebat! Insting keamananmu tajam. Lanjut ke kuis ya."
+        : latBenar >= 6 ? "Bagus. Baca lagi pembahasan yang terlewat, lalu coba kuisnya."
+        : "Tidak apa-apa, ini proses belajar. Ulangi materi enam pilar, lalu coba lagi.";
+      state.latihan = {benar: latBenar, total: LATIHAN.length};
+      renderScore();
+    }
+  });
+  $("#latRetry").addEventListener("click", function(){
+    latIdx = 0; latBenar = 0;
+    $("#latihanResult").hidden = true;
+    $("#latihanCard").hidden = false;
+    renderLatihan();
+  });
+  renderLatihan();
+
+  /* ---------- kuis ---------- */
+  var KUIS = [
+    {q:"Apa arti hardening pada server?",
+     opts:["Membuat casing server dari bahan yang lebih keras","Memperkeras konfigurasi OS & layanan agar celah keamanan sekecil mungkin","Menambah kapasitas RAM dan penyimpanan","Memasang server di ruangan ber-AC"],
+     a:1, why:"Hardening adalah proses konfigurasi: menutup celah bawaan, membatasi hak, dan mematikan yang tak perlu."},
+    {q:"Prinsip least privilege berarti…",
+     opts:["Semua pengguna diberi hak administrator","Hanya admin yang boleh memakai server","Setiap akun/layanan hanya diberi hak seminimal yang dibutuhkan","Kata sandi dibuat sesingkat mungkin"],
+     a:2, why:"Hak seminimal kebutuhan membatasi dampak bila akun disalahgunakan atau dibajak."},
+    {q:"Layanan mana yang paling berbahaya bila dibiarkan terbuka?",
+     opts:["HTTPS (443)","Telnet (23) tanpa enkripsi","SSH dengan kunci (22)","HTTP internal (80)"],
+     a:1, why:"Telnet mengirim semua data, termasuk kata sandi, sebagai teks biasa yang mudah disadap."},
+    {q:"Urutan update yang benar di Ubuntu adalah…",
+     opts:["apt upgrade → apt update → reboot","reboot → apt update → apt upgrade","apt update → apt upgrade → (reboot bila perlu)","apt autoremove → reboot → apt update"],
+     a:2, why:"Segarkan daftar paket dulu (update), baru pasang pembaruan (upgrade)."},
+    {q:"Konfigurasi SSH yang aman adalah…",
+     opts:["PermitRootLogin yes","PermitEmptyPasswords yes","PermitRootLogin no + login kunci SSH","AllowUsers * untuk semua akun"],
+     a:2, why:"Root tidak login langsung dan kunci SSH menggantikan kata sandi yang bisa ditebak."},
+    {q:"Mengapa MySQL sebaiknya hanya mendengar di localhost?",
+     opts:["Agar database berjalan lebih cepat","Agar tidak bisa diketuk langsung dari jaringan/internet","Agar hemat listrik","Agar tidak perlu kata sandi database"],
+     a:1, why:"Database yang terekspos publik adalah target empuk; aplikasi lokal tetap bisa mengaksesnya lewat localhost."},
+    {q:"Aturan backup 3-2-1 artinya…",
+     opts:["Backup 3 kali sehari, 2 admin, 1 server","3 salinan, 2 media berbeda, 1 offline/di luar lokasi","3 server, 2 jaringan, 1 kata sandi","Backup tiap 3 bulan, simpan 2 tahun, 1 folder"],
+     a:1, why:"Salinan offline adalah penyelamat saat ransomware mengenkripsi semua yang terhubung jaringan."},
+    {q:"Fail2ban berguna untuk…",
+     opts:["Mempercepat koneksi internet","Mem-backup data otomatis","Memblokir IP yang berulang kali gagal login (brute force)","Mengganti kata sandi secara berkala"],
+     a:2, why:"Dengan memblokir penebak kata sandi, serangan brute force menjadi tidak praktis."},
+    {q:"Langkah pertama sebelum melakukan hardening adalah…",
+     opts:["Langsung mematikan semua layanan","Audit: pindai layanan, port, dan akun yang aktif","Mengganti nama server","Membuka semua port agar mudah diakses"],
+     a:1, why:"Audit memberi peta celah, sehingga perbaikan bisa diprioritaskan dari yang paling berbahaya."},
+    {q:"Backup yang baik harus…",
+     opts:["Disimpan di folder yang sama dengan data asli","Tidak pernah diuji agar tidak rusak","Diuji pemulihannya (restore) secara berkala","Dibagikan ke semua pengguna"],
+     a:2, why:"Backup yang belum pernah diuji restore belum bisa dipercaya saat bencana sungguhan datang."}
+  ];
+  var kuisIdx = 0, kuisBenar = 0, kuisJawab = false;
+  function renderKuis(){
+    var item = KUIS[kuisIdx];
+    $("#kuisNo").textContent = (kuisIdx+1) + "/" + KUIS.length;
+    $("#kuisScore").textContent = kuisBenar * 10;
+    $("#kuisProg").style.width = (kuisIdx / KUIS.length * 100) + "%";
+    $("#kuisQ").textContent = item.q;
+    $("#kuisFb").className = "feedback";
+    $("#kuisNext").hidden = true;
+    kuisJawab = false;
+    var box = $("#kuisOpts");
+    box.innerHTML = "";
+    item.opts.forEach(function(teks, i){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = String.fromCharCode(65+i) + ". " + teks;
+      b.addEventListener("click", function(){ jawabKuis(i, b); });
+      box.appendChild(b);
+    });
+  }
+  function jawabKuis(i, btn){
+    if (kuisJawab) return;
+    kuisJawab = true;
+    var item = KUIS[kuisIdx];
+    var benar = i === item.a;
+    if (benar) kuisBenar++;
+    $$("#kuisOpts .opt").forEach(function(o, j){
+      o.disabled = true;
+      if (j === item.a) o.classList.add("right");
+      else if (j === i) o.classList.add("wrong");
+    });
+    var fb = $("#kuisFb");
+    fb.className = "feedback show " + (benar ? "ok" : "no");
+    fb.innerHTML = (benar ? "✅ Benar! " : "❌ Belum tepat. ") + item.why;
+    $("#kuisScore").textContent = kuisBenar * 10;
+    $("#kuisProg").style.width = ((kuisIdx+1) / KUIS.length * 100) + "%";
+    var next = $("#kuisNext");
+    next.hidden = false;
+    next.textContent = kuisIdx === KUIS.length - 1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+  }
+  $("#kuisNext").addEventListener("click", function(){
+    if (kuisIdx < KUIS.length - 1){ kuisIdx++; renderKuis(); }
+    else {
+      var nilai = kuisBenar * 10;
+      $("#kuisCard").hidden = true;
+      $("#kuisResult").hidden = false;
+      $("#kuisFinal").textContent = nilai;
+      $("#kuisMsg").textContent = nilai >= 90 ? "Luar biasa! Kamu siap jadi admin server lab. 🏆"
+        : nilai >= 70 ? "Lulus! Pemahaman hardening-mu sudah kokoh."
+        : "Belum mencapai 70. Ulangi materi dan simulasi, lalu coba lagi — kamu bisa!";
+      state.kuis = {nilai: nilai, benar: kuisBenar, total: KUIS.length};
+      renderScore();
+    }
+  });
+  $("#kuisRetry").addEventListener("click", function(){
+    kuisIdx = 0; kuisBenar = 0;
+    $("#kuisResult").hidden = true;
+    $("#kuisCard").hidden = false;
+    renderKuis();
+  });
+  renderKuis();
+
+  /* ---------- laporan ---------- */
+  function ringkasan(){
+    var nama = $("#inpNama").value.trim() || "(belum diisi)";
+    var kelas = $("#inpKelas").value.trim() || "(belum diisi)";
+    var refleksi = $("#inpRefleksi").value.trim() || "(belum diisi)";
+    var misi = Object.keys(state.misiDone).length;
+    var baris = [
+      "LAPORAN LAB HARDENING OS & LAYANAN SERVER",
+      "Kelas X SMK — Keamanan Siber",
+      "========================================",
+      "Nama  : " + nama,
+      "Kelas : " + kelas,
+      "",
+      "Skor Hardening Server : " + state.score + "%",
+      "Misi selesai          : " + misi + "/6",
+      "Latihan klasifikasi   : " + (state.latihan ? state.latihan.benar + "/" + state.latihan.total + " benar" : "belum dikerjakan"),
+      "Nilai kuis            : " + (state.kuis ? state.kuis.nilai + " (" + state.kuis.benar + "/" + state.kuis.total + " benar)" : "belum dikerjakan"),
+      "",
+      "Refleksi:",
+      refleksi,
+      "",
+      "Checklist hardening: audit awal, akun aman, update & patch,",
+      "layanan berbahaya mati, SSH diperkeras, backup 3-2-1 & log."
+    ];
+    return baris.join("\n");
+  }
+  $("#btnUnduh").addEventListener("click", function(){
+    var blob = new Blob([ringkasan()], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "laporan-lab-hardening-server.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    var fb = $("#laporanFb");
+    fb.className = "feedback show ok";
+    fb.textContent = "✅ Laporan terunduh. Serahkan berkasnya ke guru sesuai instruksi.";
+  });
+  $("#btnSalin").addEventListener("click", function(){
+    var fb = $("#laporanFb");
+    function gagal(){
+      fb.className = "feedback show info";
+      fb.textContent = "Penyalinan otomatis tidak tersedia di peramban ini — gunakan tombol Unduh Laporan.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ringkasan()).then(function(){
+        fb.className = "feedback show ok";
+        fb.textContent = "✅ Ringkasan tersalin. Tempel (paste) ke WhatsApp atau dokumen tugasmu.";
+      }, gagal);
+    } else gagal();
+  });
+
+  renderScore();
+})();
+</script>
+</body>
+</html>
