@@ -51,6 +51,14 @@
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
   .brand svg{flex:none}
   .brand small{display:block;font-weight:600;font-size:.72rem;color:#9fd3dc;letter-spacing:.14em;text-transform:uppercase}
+  .brand .teacher{display:block;font-weight:600;font-size:.82rem;color:#d7edf2;letter-spacing:0;text-transform:none;margin-top:2px;line-height:1.35}
+  .author-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-width:62ch}
+  .author-line .avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy);color:#bfeef5;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;letter-spacing:.04em}
+  .author-line .who{line-height:1.35}
+  .author-line .who b{display:block;font-size:1.02rem}
+  .author-line .who span{color:var(--muted);font-size:.92rem;font-weight:600}
+  footer .footer-author{color:var(--ink);font-weight:800;font-size:1rem;margin:0 0 4px}
+  footer .footer-author span{color:var(--muted);font-weight:600}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
   .tab{
     min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
@@ -285,7 +293,7 @@
   <div class="topbar-in">
     <div class="brand">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.2v6.1c0 4.7 3.2 8.4 7.5 10.2 4.3-1.8 7.5-5.5 7.5-10.2V5.2L12 2.5Z" fill="#2bb3c0"/><path d="m8.6 12 2.3 2.3 4.5-4.8" stroke="#06202e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div>Lab Hardening Server<small>Kelas X SMK · Keamanan Siber</small></div>
+      <div>Lab Hardening Server<small>Kelas X SMK · Keamanan Siber</small><span class="teacher">Budi Santosa, S.T. — Guru Informatika SMK Negeri 12 Surabaya</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Bagian lab">
       <button class="tab" role="tab" aria-selected="true" data-tab="beranda">Beranda</button>
@@ -319,6 +327,10 @@
         <div class="cta-row">
           <button class="btn" data-goto="simulasi">Mulai Simulasi</button>
           <button class="btn ghost" data-goto="materi">Baca Materi Dulu</button>
+        </div>
+        <div class="author-line">
+          <span class="avatar" aria-hidden="true">BS</span>
+          <div class="who"><b>Budi Santosa, S.T.</b><span>Guru Informatika SMK Negeri 12 Surabaya</span></div>
         </div>
       </div>
       <div class="rack" aria-label="Ilustrasi rak server dengan status layanan">
@@ -728,6 +740,7 @@ Ketik "help" untuk melihat perintah yang bisa dicoba.</div>
   </section>
 
   <footer>
+    <p class="footer-author">Budi Santosa, S.T. <span>— Guru Informatika SMK Negeri 12 Surabaya</span></p>
     Lab Maya Keamanan Siber · Hardening OS &amp; Layanan Server · Kelas X SMK. Semua server, akun, dan data dalam lab ini fiktif untuk keperluan pembelajaran. Praktik hardening sungguhan hanya pada perangkat milik sendiri/sekolah dengan izin guru.
   </footer>
 </div>
